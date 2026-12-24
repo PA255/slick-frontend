@@ -90,4 +90,9 @@ async function download(url, fallbackName) {
 
 export const downloadWorkerTemplate = ()        => download('/contractors/workers/template', 'contract-workers-template.csv')
 export const exportBill             = (id)      => download(`/contractors/billing/${id}/export`, `contractor-bill-${id}.csv`)
-export const downloadDocumentFile   = (doc)     => download(`/contractors/documents/${doc.id}/download`, doc.file_name || `document-${doc.id}`)
+// The file lives in storage on another origin: ask for its link, then open it (a redirect would drop the sign-in header)
+export async function downloadDocumentFile(doc) {
+  const res = await client.get(`/contractors/documents/${doc.id}/download`, { params: { as_url: true }, headers: getHeaders() })
+  if (!res.data?.url) throw new Error('No file link returned')
+  window.open(res.data.url, '_blank', 'noopener')
+}
