@@ -1,6 +1,6 @@
 import axios from 'axios'
 
-const BASE_URL = 'http://localhost:8000'
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000'
 
 export const client = axios.create({
   baseURL: BASE_URL,
@@ -36,9 +36,15 @@ const getHeaders = (isAdmin = false) => {
   }
 }
 
-// ─── Response interceptor: 401 → logout ──────────────────────────────────────
+// ─── Response interceptor: unwrap standard envelope + 401 → logout ───────────
 client.interceptors.response.use(
-  res => res,
+  res => {
+    // Auto-unwrap {success, message, data} envelope
+    if (res.data && typeof res.data === 'object' && 'success' in res.data) {
+      res.data = res.data.data
+    }
+    return res
+  },
   err => {
     if (err.response?.status === 401) {
       setAuthToken(null)

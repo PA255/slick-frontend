@@ -3,8 +3,9 @@ import React, { createContext, useContext, useState, useEffect } from 'react'
 const ThemeContext = createContext(null)
 
 function getInitialTheme() {
-  const saved = localStorage.getItem('slick_theme')
-  if (saved) return saved
+  let saved = null
+  try { saved = localStorage.getItem('slick_theme') } catch {}
+  if (saved === 'dark' || saved === 'light') return saved
   // Detect system preference
   if (window.matchMedia?.('(prefers-color-scheme: dark)').matches) return 'dark'
   return 'light'
@@ -22,7 +23,8 @@ export function ThemeProvider({ children }) {
       root.classList.remove('dark-theme')
       root.setAttribute('data-theme', 'light')
     }
-    localStorage.setItem('slick_theme', theme)
+    try { localStorage.setItem('slick_theme', theme) } catch {}
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#0b0d17' : '#3431cc')
   }, [theme])
 
   const toggleTheme = () => setTheme(t => t === 'dark' ? 'light' : 'dark')
